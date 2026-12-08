@@ -46,6 +46,7 @@ def expected_strings():
         "T1 estimate": "$" + f(t1["estimate"], 3).replace("-", "-") + "$",
         "T1 CI": f"${f(t1['ci_low'], 3)}$ to ${f(t1['ci_high'], 3)}$",
         "T1 t": f"t={f(t1['statistic'], 2)}", "T1 df": n(t1["df"]),
+        "T1 clustered SE": f(t1["se"], 4), "T1 Welch SE": f(res["T1_alt"]["welch_unadjusted"]["se"], 4),
         "T2 OR": f(t2["estimate"], 2), "T2 CI": f"{f(t2['ci_low'], 2)} to {f(t2['ci_high'], 2)}",
         "T2 chi2": f(t2["statistic"], 1),
         "T3 estimate": "$" + f(t3["estimate"], 3) + "$",

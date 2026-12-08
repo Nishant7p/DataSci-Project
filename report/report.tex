@@ -42,8 +42,10 @@
 \usepackage{needspace}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage{flushend}          % balance the two columns on the last page
-\usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={\projecttitle},
+\usepackage{hyperref}
+\definecolor{linkblue}{HTML}{0B57D0}   % links are shown in blue so they read as clickable
+\hypersetup{colorlinks=true, urlcolor=linkblue, linkcolor=linkblue, citecolor=linkblue,
+            pdftitle={\projecttitle},
             pdfsubject={CSE558 Data Science, Monsoon 2026: Midterm Project Report}}
 
 %------------------------------------------------------------- layout
@@ -135,8 +137,8 @@
 \begin{tabularx}{\linewidth}{@{}K{2.4cm} Y@{}}
 \toprule
 Group name & Setitirum \\
-Dataset & insideairbnb.com/get-the-data: London, snapshot of 17 September 2026, file \code{listings.csv.gz} (CC BY 4.0) \\
-Code & \href{https://github.com/Nishant7p/DataSci-Project}{github.com/Nishant7p/DataSci-Project} (notebook \code{notebooks/midterm\_analysis.ipynb}, source in \code{src/}, README) \\
+Dataset & \href{https://insideairbnb.com/get-the-data/}{insideairbnb.com/get-the-data}: London, snapshot of 17 September 2026, file \code{listings.csv.gz} (CC BY 4.0) \\
+Code & \href{https://github.com/Nishant7p/DataSci-Project}{https://github.com/Nishant7p/DataSci-Project} (notebook, source code and README) \\
 \bottomrule
 \end{tabularx}}
 
@@ -159,7 +161,7 @@ Code & \href{https://github.com/Nishant7p/DataSci-Project}{github.com/Nishant7p/
 %-----------------------------------------------------------------------
 \section{Dataset}
 
-\field{Source:}{Inside Airbnb (insideairbnb.com), London snapshot compiled on 17 September 2026,
+\field{Source:}{Inside Airbnb (\href{https://insideairbnb.com/get-the-data/}{insideairbnb.com}), London snapshot compiled on 17 September 2026,
 detailed listings file \code{listings.csv.gz}, downloaded on 26 October 2026. Licence CC BY 4.0.
 One row is one Airbnb listing.}
 
@@ -352,7 +354,7 @@ $G-1$ degrees of freedom, $G$ being the number of hosts.
 
 \begin{flowtable}
 \althead
-\altfirst{Welch t-test}{ignores strata and clustering; gives $-0.154$ ($t=-39.1$, 9{,}512 d.f.) with a standard error a third of the clustered one (0.0039 against 0.0118)}
+\altfirst{Welch t-test}{ignores strata and clustering; gives $-0.154$ ($t=-39.1$, 9{,}512 d.f.) with a standard error a third of the clustered one (0.0039 against 0.0117)}
 \altrow{Pooled t-test}{assumes equal spreads, which Brown--Forsythe rejects (SD 0.239 against 0.182, $F=416.9$, $p<0.001$)}
 \altrow{Mann--Whitney U}{tests a shift in ranks, not stars, and ties at 5.0 are common; agrees in direction: $P(L>S)=0.29$, $p<0.001$}
 \altrow{Stratified permutation}{assumes no distribution and gives the same answer ($-0.149$, $p=0.0001$, the smallest possible with 10{,}000 permutations), but treats listings in a stratum as exchangeable, ignoring the host clusters}
