@@ -1,0 +1,79 @@
+{
+  "encoded_columns_before_drops": 221,
+  "leaky_dropped": [
+    "review_scores_rating",
+    "review_scores_accuracy",
+    "review_scores_cleanliness",
+    "review_scores_checkin",
+    "review_scores_communication",
+    "review_scores_location",
+    "review_scores_value",
+    "host_is_superhost"
+  ],
+  "constant_dropped": [
+    "score_invalid_flag",
+    "rating_missing_flag"
+  ],
+  "log1p_columns": [
+    "accommodates",
+    "bedrooms",
+    "beds",
+    "baths",
+    "price_gbp_capped",
+    "minimum_nights",
+    "minimum_minimum_nights",
+    "maximum_minimum_nights",
+    "minimum_nights_avg_ntm",
+    "number_of_reviews",
+    "number_of_reviews_ltm",
+    "number_of_reviews_l30d",
+    "number_of_reviews_ly",
+    "estimated_revenue_l365d",
+    "reviews_per_month",
+    "host_listings_count",
+    "calculated_host_listings_count",
+    "calculated_host_listings_count_entire_homes",
+    "calculated_host_listings_count_private_rooms",
+    "calculated_host_listings_count_shared_rooms",
+    "hype_count"
+  ],
+  "imputed_columns": [
+    "bedrooms",
+    "beds",
+    "baths",
+    "price_gbp_capped",
+    "minimum_nights",
+    "maximum_nights",
+    "minimum_minimum_nights",
+    "maximum_minimum_nights",
+    "minimum_maximum_nights",
+    "maximum_maximum_nights",
+    "estimated_revenue_l365d",
+    "has_availability"
+  ],
+  "missing_indicators": 12,
+  "duplicate_columns_dropped": [
+    "maximum_maximum_nights",
+    "price_gbp_capped__missing",
+    "maximum_nights__missing",
+    "minimum_minimum_nights__missing",
+    "maximum_minimum_nights__missing",
+    "minimum_maximum_nights__missing",
+    "maximum_maximum_nights__missing",
+    "estimated_revenue_l365d__missing"
+  ],
+  "features": 215,
+  "property_levels": 23,
+  "price_fence_low": 20.392810227220995,
+  "price_fence_high": 1234.4338375175796,
+  "n_train": 30885,
+  "d": 215,
+  "rows_total": 38602,
+  "cells_total": 8299430,
+  "cells_train": 6640275,
+  "leak_check_below_bar_share": {
+    "superhosts": 0.22361219702892884,
+    "others": 0.6006875514453106
+  },
+  "one_hot_columns": 162
+}

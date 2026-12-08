@@ -4,7 +4,7 @@
 
 **Evidence from 91,954 London Airbnb listings**
 
-CSE558 Data Science &middot; Monsoon 2026 &middot; IIIT-Delhi &middot; Midterm project (statistical inference)
+CSE558 Data Science &middot; Monsoon 2026 &middot; IIIT-Delhi &middot; Midterm (statistical inference) and end-term (training on a summary)
 
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Jupyter](https://img.shields.io/badge/Jupyter-notebook-F37626?logo=jupyter&logoColor=white)
@@ -26,6 +26,7 @@ hypothesis tests on the Inside Airbnb London snapshot of 17 September 2026.
 - [Key results](#key-results)
 - [What the data looks like](#what-the-data-looks-like)
 - [How we did it](#how-we-did-it)
+- [End-term: training on a summary of the data](#end-term-training-on-a-summary-of-the-data)
 - [Dataset](#dataset)
 - [Reproduce the results](#reproduce-the-results)
 - [Repository structure](#repository-structure)
@@ -136,6 +137,91 @@ The raw file needed real work. Every step, and the reason for it, is logged in
 > test touched the confirmation data. The notebook prints that file's SHA-256 before testing, and
 > a Holm correction controls the error rate across all four tests.
 
+<!-- endterm:start -->
+## End-term: training on a summary of the data
+
+The end-term uses the same snapshot with a new question. Can we predict which established listings fall below
+Airbnb's 4.8 bar, and how small a weighted sample of the training rows trains the same model? Everything below comes
+from [`notebooks/endterm_scalable_training.ipynb`](notebooks/endterm_scalable_training.ipynb). The numbers are in
+[`outputs/endterm/tables/`](outputs/endterm/tables) and the figures in [`outputs/endterm/figures/`](outputs/endterm/figures).
+
+### Setup
+
+We keep the 38,602 listings with at least 10 reviews and a valid rating, from 22,383 hosts, and
+predict whether the rating is below 4.8 (47.6% are). After encoding there are 215
+features, so 38,602 x 215 = 8,299,430 cells. Two kinds of column would give the answer away
+and were dropped: the rating's six sub-scores, and the Superhost badge, which Airbnb only gives to hosts rated 4.8 or
+more. 22.4% of Superhosts miss the bar, against
+60.1% of everyone else.
+
+The data is split once, before anything else: 80/20 by host, stratified on the target, seed 558. That gives
+30,885 training and 7,717 test listings, with no host on both sides. The test set is only
+used for scoring. The model is L2-regularised logistic regression with C = 0.01, picked by 5-fold
+cross-validation on the training rows with folds grouped by host. A full fit takes 418 ms
+on one thread of an Apple M1.
+
+| Model (full training set) | Setting | Accuracy | F1 | AUC | Log-loss | Fit time (one fit) |
+|---|---|---|---|---|---|---|
+| Logistic regression (L2) | C = 0.01 | 71.9% | 70.0% | 0.794 | 0.548 | 0.39 s |
+| Majority class | always 'not below 4.8' | 52.4% | 0.0% | 0.500 | 0.692 | 0.00 s |
+| Decision tree | max depth 4 | 67.8% | 64.2% | 0.737 | 0.599 | 0.34 s |
+| Gradient-boosted trees | 15 leaves, 356 trees | 72.9% | 71.1% | 0.810 | 0.529 | 18.20 s |
+| Random forest | 300 trees, leaf 1 | 72.2% | 69.2% | 0.800 | 0.550 | 27.04 s |
+
+Logistic regression is about a point behind boosted trees. We use it because its loss is convex, so there is one
+optimum to measure every summary against, and row weights go straight into the loss.
+
+### Methods compared (7 sizes from 250 to 16,000 rows, 5 runs each with new seeds)
+
+| Method | Rows drawn | Weight |
+|---|---|---|
+| Uniform (baseline) | m rows without replacement | n/m |
+| Root ridge leverage | m i.i.d. draws, p proportional to sqrt(ridge leverage) + 1/n | 1/(m p) |
+| Coreset (course recipe) | 5 rough models on 1,000 rows each, s_i = max_t f_i/F + 1/n, m i.i.d. draws with p = s/S | 1/(m p) |
+| **Ours** | the same sensitivities, drawn without repeats by systematic PPS with pi_i = min(1, c s_i) | 1/pi_i |
+
+### Results
+
+We would train on 8,000 rows, 26% of the training set, a size picked on the training folds.
+On the test set that costs 0.29 points of accuracy and changes F1 by
++0.01 points. A fit takes 238 ms instead of
+418 ms. Uniform sampling at the same size takes 105 ms.
+
+Per row, sensitivity sampling without repeats does better than uniform. Uniform needs about
+10,400 rows to reach our training gap at 8,000, and our gap
+is lower in at least 90% of the 25 run pairs from 2,000 rows up. The course coreset draws i.i.d. and is
+clearly ahead only at 4,000. On test accuracy every method is within noise at 8,000 rows.
+
+The ceiling on this data is low. To first order, even the best i.i.d. sampling probabilities could save only
+1.48x the rows of uniform. Sensitivity at the optimum gets 1.31x
+and root leverage 1.06x. A row moves the fit when the model gets it wrong, so its pull
+tracks its loss (log correlation 0.96). Leverage tracks it at 0.15.
+
+The coreset recipe gave a largest roughness alpha of 1.44 and a total sensitivity
+S = 3.02. For every method the parameter error falls at about half the rate of the training gap (slope
+ratios 0.52, 0.47, 0.50 over 2k to 16k rows), as a quadratic bowl
+around the optimum predicts. Across all runs the gap divided by its quadratic term has median
+0.93.
+
+| m | share | build ms | train ms | ours speed-up | coreset speed-up | uniform speed-up | uniform gap / ours | uniform gap / coreset |
+|---|---|---|---|---|---|---|---|---|
+| 250 | 1% | 123 | 13 | 3.0x | 2.9x | 30.3x | 0.92x | 0.89x |
+| 500 | 2% | 146 | 16 | 2.6x | 2.7x | 24.2x | 1.28x | 0.92x |
+| 1,000 | 3% | 122 | 19 | 3.0x | 3.0x | 22.4x | 1.05x | 1.05x |
+| 2,000 | 6% | 120 | 28 | 2.8x | 2.8x | 14.6x | 1.14x | 1.07x |
+| 4,000 | 13% | 122 | 42 | 2.6x | 2.6x | 10.0x | 1.50x | 1.17x |
+| 8,000 | 26% | 141 | 97 | 1.8x | 1.9x | 4.0x | 1.53x | 1.00x |
+| 16,000 | 52% | 117 | 167 | 1.5x | 1.7x | 2.5x | 1.56x | 0.57x |
+
+<p align="center">
+  <img src="outputs/endterm/figures/plot1_test_accuracy.png" alt="Plot 1: test accuracy against summary size" width="410">
+  <img src="outputs/endterm/figures/plot3_train_gap.png" alt="Plot 3: training gap against summary size" width="410">
+</p>
+
+[`notebooks/midterm_sidedness_check.ipynb`](notebooks/midterm_sidedness_check.ipynb) follows up the midterm. It shows why
+the four tests were two-sided and runs the one-sided margin and equivalence tests that do fit those questions.
+<!-- endterm:end -->
+
 ## Dataset
 
 | | |
@@ -166,6 +252,10 @@ pip install -r requirements.txt
 # run the full analysis from a clean kernel
 jupyter nbconvert --to notebook --execute --inplace notebooks/midterm_analysis.ipynb
 
+# end-term (about 8 minutes, single-threaded) and the midterm one- vs two-sided follow-up
+jupyter nbconvert --to notebook --execute --inplace notebooks/endterm_scalable_training.ipynb
+jupyter nbconvert --to notebook --execute --inplace notebooks/midterm_sidedness_check.ipynb
+
 # unit tests, plus checks that every key number in the report matches the outputs
 python -m pytest -q
 ```
@@ -178,17 +268,26 @@ compile with pdfLaTeX.
 
 ```
 notebooks/midterm_analysis.ipynb   the full analysis, executed, with outputs
+notebooks/endterm_scalable_training.ipynb
+                                   end-term: split, model, sampling, coreset, Plots 1 to 5
+notebooks/midterm_sidedness_check.ipynb
+                                   why the midterm tests are two-sided; margin and TOST tests
 src/
   prep.py                          download, checksum, cleaning, split, encoding
   stats_tests.py                   clustered fixed-effects t, Cochran-Mantel-Haenszel,
                                    stratified permutation and bootstrap, Welch, Holm
   dictionary.py                    data dictionary specification
-  figures.py                       all figures
+  figures.py                       all midterm figures
+  endterm_data.py                  end-term population, target, split and feature pipeline
+  coreset.py                       objective, uniform, leverage, sensitivity coreset, PPS
+  scaling.py                       tuning, model comparison, the size grid, theory, timing
+  endterm_figures.py               Plots 1 to 5, sensitivity histogram, checks
 tests/                             unit tests and report-consistency checks (pytest)
 docs/                              data dictionary and pre-registered hypotheses
 outputs/
   tables/                          every number used in the report (JSON, CSV)
   figures/                         Figures 1 to 5 (PDF and PNG)
+  endterm/tables, endterm/figures  every end-term number and plot
 report/                            report.tex, report.pdf and the figures it uses
 ```
 

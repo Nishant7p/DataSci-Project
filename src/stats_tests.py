@@ -237,3 +237,30 @@ def practical_verdict(ci_low: float, ci_high: float, threshold: float, scale: st
     if ci_high <= lo_t or ci_low >= hi_t:
         return "beyond the smallest difference that matters"
     return "overlaps the threshold: cannot rule a practical difference in or out"
+
+
+# ----------------------------------------------------------------------------- one-sided follow-ups
+def margin_test(estimate: float, se: float, margin: float, alternative: str, df: float | None = None) -> dict:
+    """One-sided test against a margin instead of zero (a minimum-effect test).
+
+    alternative="less":    H0: theta >= margin  vs  H1: theta < margin  (e.g. the gap is beyond -0.10)
+    alternative="greater": H0: theta <= margin  vs  H1: theta > margin  (e.g. the odds ratio exceeds 1.25)
+    Uses t with `df` degrees of freedom, or the normal distribution when df is None.
+    """
+    stat = (estimate - margin) / se
+    dist = stats.norm if df is None else stats.t(df)
+    p = float(dist.cdf(stat)) if alternative == "less" else float(dist.sf(stat))
+    return {"test": "margin (minimum-effect)", "margin": margin, "alternative": alternative,
+            "statistic": float(stat), "df": df, "p": p}
+
+
+def tost(estimate: float, se: float, low: float, high: float, df: float | None = None) -> dict:
+    """Two one-sided tests for equivalence: H0: theta <= low or theta >= high; H1: low < theta < high.
+
+    Equivalent at level alpha when the (1 - 2 alpha) confidence interval lies inside (low, high).
+    """
+    lower = margin_test(estimate, se, low, "greater", df)
+    upper = margin_test(estimate, se, high, "less", df)
+    return {"test": "TOST", "low": low, "high": high, "p_lower": lower["p"], "p_upper": upper["p"],
+            "p": max(lower["p"], upper["p"]), "statistic_lower": lower["statistic"],
+            "statistic_upper": upper["statistic"]}

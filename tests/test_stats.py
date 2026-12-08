@@ -90,3 +90,14 @@ def test_practical_verdict():
     assert practical_verdict(-0.30, -0.12, 0.10).startswith("beyond")
     assert practical_verdict(-0.15, -0.02, 0.10).startswith("overlaps")
     assert practical_verdict(0.9, 1.1, 1.25, scale="ratio").startswith("within")
+
+
+def test_margin_test_and_tost():
+    from src.stats_tests import margin_test, tost
+    # estimate exactly on the margin -> p = 0.5
+    assert np.isclose(margin_test(-0.10, 0.02, -0.10, "less")["p"], 0.5)
+    # far beyond the margin -> tiny p; a z of -1.645 gives p = 0.05
+    assert np.isclose(margin_test(-0.10 - 1.6448536 * 0.01, 0.01, -0.10, "less")["p"], 0.05, atol=1e-6)
+    eq = tost(0.008, 0.004, -0.10, 0.10)
+    assert eq["p"] < 1e-10 and eq["p"] == max(eq["p_lower"], eq["p_upper"])
+    assert tost(0.09, 0.05, -0.10, 0.10)["p"] > 0.05      # interval crosses the upper margin

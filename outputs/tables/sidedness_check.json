@@ -1,0 +1,86 @@
+{
+  "T1": {
+    "estimate": -0.14502096757616495,
+    "se": 0.011749794954375895,
+    "df": 7673,
+    "p_two_sided": 1.1398544503477507e-34,
+    "p_less": 5.699272251738754e-35,
+    "p_greater": 1.0,
+    "margin_test": {
+      "test": "margin (minimum-effect)",
+      "margin": -0.1,
+      "alternative": "less",
+      "statistic": -3.8316385733521328,
+      "df": 7673,
+      "p": 6.415425643438842e-05
+    },
+    "margin_test_conservative_df": {
+      "test": "margin (minimum-effect)",
+      "margin": -0.1,
+      "alternative": "less",
+      "statistic": -3.8316385733521328,
+      "df": 476,
+      "p": 7.217732421873724e-05
+    }
+  },
+  "T3": {
+    "estimate": -0.16434943023221038,
+    "se": 0.00920779798905775,
+    "df": 532.4005970372785,
+    "p_two_sided": 3.3885247213661005e-56,
+    "p_less": 1.6942623606830502e-56,
+    "p_greater": 1.0,
+    "margin_test": {
+      "test": "margin (minimum-effect)",
+      "margin": -0.1,
+      "alternative": "less",
+      "statistic": -6.988579713486455,
+      "df": 532.4005970372785,
+      "p": 4.1688235858866885e-12
+    }
+  },
+  "T2": {
+    "odds_ratio": 3.219950994962795,
+    "log_or": 1.1693661404848539,
+    "se_log_or": 0.04159206462735812,
+    "log10_p_two_sided": -183.5744279378137,
+    "log10_p_greater": -183.87545793347772,
+    "p_less": 1.0,
+    "margin_test": {
+      "test": "margin (minimum-effect)",
+      "margin": 0.22314355131420976,
+      "alternative": "greater",
+      "statistic": 22.750074987819787,
+      "df": null,
+      "p": 7.162792133645885e-115,
+      "log10_p": -114.14491765201328
+    }
+  },
+  "T4": {
+    "estimate": 0.008461484447504948,
+    "p_two_sided": 0.0443955604439556,
+    "p_greater": 0.0216978302169783,
+    "p_less": 0.9784021597840216,
+    "ci90_bootstrap": [
+      0.0016539832189254437,
+      0.015196839571470546
+    ],
+    "tost_equivalent_at_0.05": true,
+    "tost_normal": {
+      "test": "TOST",
+      "low": -0.1,
+      "high": 0.1,
+      "p_lower": 2.2554214198547274e-155,
+      "p_upper": 2.486047833375951e-111,
+      "p": 2.486047833375951e-111,
+      "statistic_lower": 26.528805740180093,
+      "statistic_upper": -22.38958381592074
+    }
+  },
+  "holm_one_sided_backfires": {
+    "T2": 5.328464268615617e-184,
+    "T3": 5.0827870820491505e-56,
+    "T1": 1.1398544503477507e-34,
+    "T4": 0.9784021597840216
+  }
+}

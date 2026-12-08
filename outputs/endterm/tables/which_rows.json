@@ -1,0 +1,26 @@
+{
+  "n_over_d": 143.65116279069767,
+  "leverage_sum_equals_rank": 213.0000000000847,
+  "leverage_max_over_median": 65.30217297387654,
+  "rare_one_hot_columns": 26,
+  "rows_in_a_rare_category": 3240,
+  "leverage_median_rare_rows_over_others": 2.0227043085901375,
+  "corr_log_loss_log_a": 0.9571876174660828,
+  "corr_log_leverage_log_a": 0.14652315338053265,
+  "corr_log_ridge_leverage_log_a": 0.1478965175678949,
+  "efficiency": {
+    "uniform": 1.0,
+    "root ridge leverage + 1/n": 1.05894443406916,
+    "sensitivity at x* (f/F + 1/n)": 1.311088615262671,
+    "oracle sqrt(a_i)": 1.4790488339059364
+  },
+  "loss_ratio_quantiles": {
+    "min": 0.005327462292277557,
+    "p01": 0.06031055010811593,
+    "p10": 0.1869183803828136,
+    "median": 0.7359677815506198,
+    "p90": 2.1598599018394973,
+    "p99": 4.144491931846414,
+    "max": 8.353719274688142
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "population": 38602,
+  "hosts": 22383,
+  "train_rows": 30885,
+  "test_rows": 7717,
+  "test_share": 0.19991192166209004,
+  "train_hosts": 17836,
+  "test_hosts": 4547,
+  "below_bar_share_train": 0.4757649344341914,
+  "below_bar_share_test": 0.47583257742646107,
+  "room_types": {
+    "Entire home/apt": 25726,
+    "Private room": 12728,
+    "Shared room": 110,
+    "Hotel room": 38
+  }
+}
